@@ -41,7 +41,7 @@ export function ContactForm() {
                 subject: `New contact form message from ${name}`,
             });
 
-            const res = await fetch("https://api.web3forms.com/submi", {
+            const res = await fetch("https://api.web3forms.com/submit", {
                 method: "POST",
                 headers: { "Content-Type": "application/x-www-form-urlencoded" },
                 body: body.toString(),
