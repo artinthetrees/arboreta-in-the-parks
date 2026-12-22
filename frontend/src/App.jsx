@@ -4,6 +4,7 @@ import Contact from './pages/Contact';
 
 export default function App() {
     return (
+        // <BrowserRouter basename="/app1">
         <BrowserRouter>
             <nav>
                 <Link to="/">Home</Link> | <Link to="/contact">Contact</Link>
