@@ -7,14 +7,14 @@ export function ContactForm() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
-    const [botcheck, setBotcheck] = useState(""); // honeypot
+    const [botcheck, setBotcheck] = useState("");
     const [status, setStatus] = useState("idle");
     const [errorMsg, setErrorMsg] = useState("");
 
     async function onSubmit(e) {
         e.preventDefault();
 
-        // Honeypot — bots fill hidden fields, humans don't
+        // Bots fill hidden fields, humans don't
         if (botcheck) return;
 
         // Lightweight client-side validation
@@ -106,7 +106,7 @@ export function ContactForm() {
                 />
             </div>
 
-            {/* Honeypot — invisible to humans, irresistible to bots */}
+            {/* Invisible to humans, irresistible to bots */}
             <input
                 type="text"
                 name="botcheck"
