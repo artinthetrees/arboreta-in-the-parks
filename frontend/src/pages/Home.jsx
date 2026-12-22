@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useRef, useMemo } from "react"
-import reactLogo from './assets/react.svg';
-import viteLogo from './assets/vite.svg';
-import heroImg from './assets/hero.png';
-import sandyStream from './assets/sandystream.png'
-import './App.css';
+import reactLogo from '../assets/react.svg';
+import viteLogo from '../assets/vite.svg';
+import heroImg from '../assets/hero.png';
+import sandyStream from '../assets/sandystream.png'
+import '../App.css';
 
 import { MapContainer, WMSTileLayer, TileLayer, LayersControl, Marker, Popup, useMap, useMapEvents, GeoJSON, FeatureGroup, Polygon, LayerGroup } from "react-leaflet"
 import L from 'leaflet';
