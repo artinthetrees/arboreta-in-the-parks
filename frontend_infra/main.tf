@@ -52,8 +52,6 @@ resource "aws_s3_bucket_policy" "allow_access_from_cloudfront" {
   })
 }
 
-
-
 resource "aws_cloudfront_origin_access_control" "oac" {
   name                              = "${var.environment}-${var.project_name}-oac"
   description                       = "OAC for ${var.environment}-${var.project_name}"
@@ -62,12 +60,43 @@ resource "aws_cloudfront_origin_access_control" "oac" {
   signing_protocol                  = "sigv4"
 }
 
+locals {
+  origin_id = "S3-${aws_s3_bucket.website_bucket.id}"
+
+  # Common MIME types for Vite builds so browsers render assets properly
+  mime_types = {
+    ".html"  = "text/html"
+    ".css"   = "text/css"
+    ".js"    = "application/javascript"
+    ".json"  = "application/json"
+    ".png"   = "image/png"
+    ".jpg"   = "image/jpeg"
+    ".jpeg"  = "image/jpeg"
+    ".gif"   = "image/gif"
+    ".svg"   = "image/svg+xml"
+    ".ico"   = "image/x-icon"
+    ".txt"   = "text/plain"
+    ".woff2" = "font/woff2"
+  }
+}
+
+# root landing page
+resource "aws_s3_object" "landing_page" {
+  bucket       = aws_s3_bucket.website_bucket.id
+  key          = "index.html"
+  source       = "${path.module}/index.html"
+  content_type = "text/html"
+  etag         = filemd5("${path.module}/index.html")
+}
+
+
 resource "aws_s3_object" "object" {
 
   for_each = fileset("${path.module}/../frontend/dist", "**/*")
   bucket   = aws_s3_bucket.website_bucket.id
-  key      = each.value
-  source   = "${path.module}/../frontend/dist/${each.value}"
+  # key      = each.value
+  key    = "${var.app_subdomain_extension}/${each.value}"
+  source = "${path.module}/../frontend/dist/${each.value}"
 
   # The filemd5() function is available in Terraform 0.11.12 and later
   # For Terraform 0.11.11 and earlier, use the md5() function and the file() function:
@@ -92,8 +121,12 @@ resource "aws_s3_object" "object" {
   )
 }
 
-locals {
-  origin_id = "S3-${aws_s3_bucket.website_bucket.id}"
+resource "aws_cloudfront_function" "spa_router" {
+  name    = "multi-spa-path-router"
+  runtime = "cloudfront-js-2.0"
+  comment = "Routes /arboreta-in-the-parks and /trees-and-weather-stations requests to their respective index.html"
+  publish = true
+  code    = file("${path.module}/spa-router.js")
 }
 
 resource "aws_cloudfront_distribution" "s3_distribution" {
@@ -129,6 +162,11 @@ resource "aws_cloudfront_distribution" "s3_distribution" {
     min_ttl                = 0
     default_ttl            = 3600
     max_ttl                = 86400 # ttl are the times the data will be cached in the edge locations
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.spa_router.arn
+    }
   }
 
   price_class = "PriceClass_100"
@@ -242,6 +280,11 @@ resource "aws_route53_record" "subdomain_alias" {
 
 output "cloudfront_domain_name" {
   value       = aws_cloudfront_distribution.s3_distribution.domain_name
+  description = "The default direct AWS cloudfront edge url topology"
+}
+
+output "cloudfront_dist_id" {
+  value       = aws_cloudfront_distribution.s3_distribution.id
   description = "The default direct AWS cloudfront edge url topology"
 }
 
