@@ -9,6 +9,6 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: { host: "0.0.0.0" },
-  // base: '/app1/'
+  base: '/arboreta-in-the-parks/'
 })
 
